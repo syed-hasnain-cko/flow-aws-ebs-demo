@@ -132,6 +132,9 @@ let initializeFlow = async (paymentSession, isTokenizeOnly) => {
                 items: paymentSessionBody.items,
                 "3ds": sessionCfg['3ds'],
                 payment_type: sessionCfg.payment_type,
+                // processing.order_id is deliberately NOT sent on /payment-sessions — it is patched in here, on /submit,
+                // set to the same reference the session was created with.
+                processing: { order_id: sessionCfg.reference },
                 capture: NO_MANUAL_CAPTURE_METHODS.has(self.type) ? true : sessionCfg.capture
             });
             // Must return the unmodified submit response body to Flow.

@@ -461,6 +461,8 @@ router.post("/submit-payment-session", async (req, res) => {
       items: items,
       "3ds": threeds,
       payment_type: req.body.payment_type,
+      // processing.order_id patched at submit time (same value as the session's `reference`)
+      processing: req.body.processing,
       // Forwarded when set (e.g. Alma requires capture:true — no manual-capture support)
       capture: req.body.capture
   };
