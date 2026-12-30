@@ -10,6 +10,7 @@ For an SE / IE to demo scheme passkeys. Public docs: https://www.checkout.com/do
 2. Integration: hosted 3DS session (`POST /sessions`, `completion.type: hosted`, then `POST /payments` with `3ds.authentication_id`) or Payments API (`3ds.enabled` + `authentication.preferred_experiences`).
 3. `preferred_experiences`: `["passkey","3ds"]` · `["3ds"]` · omitted (recommended for production).
 4. Hosted page embedded in an iframe (with or without the `allow` attribute, to show the failure) or in a new tab.
+5. Result: once the redirect returns, the frame closes and a verdict card shows the outcome and next step (authorise → pay with the passkey); raw fields are folded under "All response fields".
 
 `success_url` / `failure_url` point to `passkey-return.html`, which `postMessage`s the tab (same origin checked, source must be the iframe or the popup). The tab also polls every 4 s; only the create call and the final read go to the API log.
 

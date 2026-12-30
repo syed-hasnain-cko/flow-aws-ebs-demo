@@ -2059,10 +2059,25 @@ header :where(button, a[href], select, [role="button"]):focus-visible { outline-
 .pk-stage-head code { overflow-wrap: anywhere; }
 .pk-stage iframe { display: block; width: 100%; height: 640px; border: 0; background: #fff; }
 .pk-blocked { padding: 12px; font-size: 13px; }
+.pk-stage-title { padding: 10px 12px; font-size: 13px; font-weight: 700; background: var(--status-action-bg); color: var(--status-action-text); }
+.pk-journey { scroll-margin-top: 90px; }
+.pk-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 18px; margin: 4px 0 10px; border: 1px solid var(--border); border-left: 5px solid var(--success); border-radius: var(--radius-md); background: var(--bg-card); box-shadow: var(--shadow-sm); animation: pk-in .25s ease; }
+.pk-verdict.bad { border-left-color: var(--error); }
+.pk-verdict.wait { border-left-color: var(--warning); }
+.pk-verdict .ico { font-size: 34px; }
+.pk-verdict .txt { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 4px; }
+.pk-verdict .txt > b { font-size: 17px; }
+.pk-verdict .txt > span { font-size: 13px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.pk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.pk-chips em { font-style: normal; font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--bg-chip); color: var(--text-secondary); }
+.pk-chips em strong { color: var(--text-primary); }
+.pk-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pk-actions button { width: auto; margin: 0; }
+.pk-hint { font-size: 12px; color: var(--text-secondary); margin: 0 0 6px; }
+@keyframes pk-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .pk-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin: 14px 0; }
 .pk-rows > div { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; }
 .pk-rows dt { font-size: 11px; color: var(--text-secondary); }
 .pk-rows dd { margin: 2px 0 0; font-size: 13px; overflow-wrap: anywhere; }
-.pk-note { font-size: 12px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--status-action-bg); color: var(--status-action-text); }
 .pk-live { font-size: 13px; color: var(--text-secondary); line-height: 1.8; padding-left: 18px; }
 .pk-docs { font-size: 12px; }

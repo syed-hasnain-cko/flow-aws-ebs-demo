@@ -199,6 +199,7 @@
         if (state.allow === 'yes') frame.setAttribute('allow', ALLOW);   // must be set before src
         frame.src = href;
         box.appendChild(frame);
+        $('pk-stage').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         $('pk-allow-code').textContent = state.allow === 'yes' ? `<iframe allow="${ALLOW}">` : '<iframe> without allow — the passkey prompt is blocked';
     }
 
@@ -231,27 +232,59 @@
         $('pk-journey').innerHTML = nodes.map(([ico, name, [cls, sub]]) => `<div class="pk-node ${cls}"><div class="dot">${ico}</div><b>${esc(name)}</b><span>${esc(sub || '')}</span></div>`).join('');
     }
 
-    function result() {
-        const me = run;
-        if (!me?.finished) { $('pk-result').innerHTML = ''; return; }
+    // The verdict in plain words: what happened, then what to do next; raw fields stay folded away.
+    function verdict(me) {
         const d = me.data || {}, p = me.payment || {};
+        if (!succeeded(me)) return { tone: 'bad', icon: '❌', title: `Authentication ${String(me.path === 'session' ? d.status : p.status).toLowerCase()}`, sub: 'Do not authorise. Ask the customer to try again or use another payment method.' };
+        if (!customerDone(me)) return { tone: 'wait', icon: '⏳', title: 'Approved — but the customer is still on the page', sub: 'Finish the step above (for example “Create a passkey”).' };
+        const back = me.returned ? `The customer is back on your ${me.returned}.` : 'No customer step was needed.';
+        if (me.path === 'payment') return { tone: 'good', icon: '✅', title: `Paid ${money(p.amount, p.currency)}`, sub: `${back} Authentication and payment happened in the same request.` };
+        if (me.auth?.approved) return { tone: 'good', icon: '🎉', title: `Payment authorised — ${money(d.amount, d.currency)}`, sub: `${me.auth.response_code} ${me.auth.status} · ${me.auth.id}` };
+        if (me.auth) return { tone: 'bad', icon: '❌', title: 'Authorisation declined', sub: `${me.auth.response_code || failText(me.auth)} ${me.auth.response_summary || ''}` };
+        return { tone: 'good', icon: '✅', title: 'Customer authenticated', sub: `${back} No money has moved yet — authorise next.` };
+    }
+
+    function result() {
+        const me = run, box = $('pk-result');
+        if (!me?.finished) { box.innerHTML = ''; return; }
+        const d = me.data || {}, p = me.payment || {}, v = verdict(me), pk = passkeyInfo(me);
+        const chips = (me.path === 'session'
+            ? [['ECI', d.eci], ['Flow', d.flow_type], ['Passkey offered', pk ? (pk.status === 'unavailable' ? 'no' : 'yes') : null]]
+            : [['ECI', p.eci || p['3ds']?.eci], ['3DS', p['3ds']?.version], ['Status', p.status]]).filter(([, x]) => x);
         const rows = me.path === 'session'
-            ? [['status', d.status], ['experience', d.experience], ['flow_type', d.flow_type], ['eci', d.eci], ['cryptogram', d.cryptogram], ['passkey', passkeyInfo(me) ? [passkeyInfo(me).status, ...(passkeyInfo(me).reason || [])].join(' · ') : state.pref === 'omit' ? 'left to Checkout.com' : 'not requested'], ['returned to', me.returned], ['session', me.id]]
+            ? [['status', d.status], ['experience', d.experience], ['flow_type', d.flow_type], ['eci', d.eci], ['cryptogram', d.cryptogram], ['passkey', pk ? [pk.status, ...(pk.reason || [])].join(' · ') : state.pref === 'omit' ? 'left to Checkout.com' : 'not requested'], ['returned to', me.returned], ['session', me.id]]
             : [['status', p.status], ['approved', String(!!p.approved)], ['amount', money(p.amount, p.currency)], ['eci', p.eci || p['3ds']?.eci], ['3ds.version', p['3ds']?.version], ['returned to', me.returned], ['payment', me.id]];
-        const passkeyCard = me.card !== 'frictionless' && state.pref !== '3ds';
         const canAuthorise = me.path === 'session' && d.status === 'approved' && !me.auth;
         const next = me.card === 'enrol' && succeeded(me) && customerDone(me);
-        const lingering = succeeded(me) && !customerDone(me);
-        $('pk-result').innerHTML = `
-            <dl class="pk-rows">${rows.filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-            ${lingering ? '<div class="pk-note">Already approved, but the customer is still on the page (e.g. the “Create a passkey” offer). Let them finish.</div>' : ''}
-            ${passkeyCard ? `<div class="pk-note">The API does not say whether the passkey was used${me.path === 'session' ? ' — <code>experience</code> still reads <code>3ds</code>' : ''}. Check the payment in the Dashboard.</div>` : ''}
-            <div class="pk-bar">
-                ${canAuthorise ? `<button type="button" class="main-button" id="pk-auth" ${me.authorising ? 'disabled' : ''}>Authorise with this session</button>` : ''}
-                ${next ? '<button type="button" class="copy-btn" id="pk-next">Next: pay with the passkey →</button>' : ''}
-            </div>`;
+        const passkeyCard = me.card !== 'frictionless' && state.pref !== '3ds' && succeeded(me);
+        const open = box.querySelector('details')?.open;
+        box.innerHTML = `
+            <div class="pk-verdict ${v.tone}" role="status">
+                <span class="ico">${v.icon}</span>
+                <div class="txt"><b>${esc(v.title)}</b><span>${esc(v.sub)}</span>
+                    <div class="pk-chips">${chips.map(([k, x]) => `<em>${esc(k)} <strong>${esc(x)}</strong></em>`).join('')}</div></div>
+                <div class="pk-actions">
+                    ${canAuthorise ? `<button type="button" class="main-button" id="pk-auth" ${me.authorising ? 'disabled' : ''}>${me.authorising ? 'Authorising…' : 'Authorise payment'}</button>` : ''}
+                    ${next ? `<button type="button" class="${canAuthorise ? 'copy-btn' : 'main-button'}" id="pk-next">Next: pay with the passkey →</button>` : ''}
+                    <button type="button" class="copy-btn" id="pk-again">↻ Run again</button>
+                </div>
+            </div>
+            ${passkeyCard ? `<p class="pk-hint">ℹ️ Was the passkey used? The API does not say${me.path === 'session' ? ' (<code>experience</code> still reads <code>3ds</code>)' : ''} — check the payment in the Dashboard.</p>` : ''}
+            <details class="pk-request"${open ? ' open' : ''}><summary>All response fields</summary>
+                <dl class="pk-rows">${rows.filter(([, x]) => x !== undefined && x !== null && x !== '').map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join('')}</dl></details>`;
         $('pk-auth')?.addEventListener('click', authorise);
+        $('pk-again')?.addEventListener('click', start);
         $('pk-next')?.addEventListener('click', () => { stop(); state.card = 'verify'; paintAll(); $('pk-cards').scrollIntoView({ behavior: 'smooth' }); });
+    }
+
+    // Once the customer is back, the hosted page has done its job: close it and bring the outcome into view (once).
+    function closeStage() {
+        const me = run;
+        if (!me?.finished || !customerDone(me) || me.closed) return;
+        me.closed = true;
+        $('pk-stage').style.display = 'none';
+        $('pk-frame').innerHTML = '';
+        $('pk-journey').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function preview() {
@@ -259,7 +292,7 @@
         b.reference = 'PASSKEY-…';
         $('pk-preview').textContent = `POST ${state.path === 'session' ? '/sessions' : '/payments'}\n\n${JSON.stringify(b, null, 2)}`;
     }
-    function paint() { journey(); result(); }
+    function paint() { journey(); result(); closeStage(); }
     function paintCards() {
         $('pk-cards').innerHTML = CARDS.map(c => `<button type="button" class="pk-card${c.id === state.card ? ' active' : ''}" data-card="${c.id}" aria-pressed="${c.id === state.card}">
             <span class="ico">${c.icon}</span><b>${esc(c.title)}${c.id === 'enrol' && enrolled() ? ' <i title="Done on this device">✓</i>' : ''}</b>
