@@ -854,6 +854,7 @@ router.use('/competitors/adyen', require('./competitors/adyen-routes'));
 router.use('/disputes', require('./disputes/disputes-routes'));
 router.use('/wallet-onboarding', require('./wallet-onboarding/wallet-onboarding-routes'));
 router.use('/testdata', require('./testdata/testdata-routes'));
+router.use('/standalone/testlab', require('./testlab/testlab-routes'));
 const standaloneRoutes = require('./standalone/standalone-routes');
 router.use('/standalone', standaloneRoutes);
 
