@@ -576,6 +576,19 @@
 <!-- VAULT — Customers & Instruments (logic: modules/vault.js)           -->
 <!-- ═══════════════════════════════════════════════════════════════════ -->
 <style>
+    .vj-steps { list-style:none; margin:14px 0; padding:0; }
+    .vj-step { display:flex; gap:12px; align-items:flex-start; padding:12px 0; border-top:1px solid var(--border); }
+    .vj-num { flex:0 0 26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; border:1px solid var(--border); color:var(--text-secondary); }
+    .vj-step.done .vj-num { background:var(--success); border-color:var(--success); color:#fff; }
+    .vj-step.failed .vj-num { background:var(--error); border-color:var(--error); color:#fff; }
+    .vj-body { flex:1; min-width:0; }
+    .vj-title { font-size:13px; font-weight:700; color:var(--text-primary); display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+    .vj-out { overflow-wrap:anywhere; color:var(--text-primary); }
+    .vj-cvv { max-width:150px; margin-top:6px; }
+    .vj-pick { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0; }
+    .vj-pick > .text-input, .vj-pick > .select-input { flex:1; min-width:200px; max-width:420px; }
+    .vj-step > button:disabled { opacity:.4; cursor:not-allowed; }
+    @media (max-width:640px) { .vj-step { flex-wrap:wrap; } .vj-step > button { margin-left:38px; } }
     .va-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
     .va-bar .text-input { flex:1; min-width:220px; max-width:380px; }
     .va-layout { display:grid; grid-template-columns:minmax(240px, 300px) 1fr; gap:16px; align-items:start; }
@@ -632,6 +645,67 @@
     <div class="va-layout">
         <div id="va-list" class="va-list"></div>
         <div id="va-detail" class="va-detail"></div>
+    </div>
+
+    <div class="va-add" id="va-journey">
+        <div class="sa-sub" style="margin-top:0;">Reusable token journey: one card entry, 3DS, then payments</div>
+        <div class="sa-note">The CVV cannot be stored (PCI DSS forbids keeping it after authorization), so it is not part of a <code>src_</code> card. Later payments are sent with the <code>src_</code> id alone, so the customer is not asked again. You can still collect it for a risky payment (step 3), and an issuer may still decline or require 3DS.</div>
+        <div class="sa-grid three" style="margin-top:12px;">
+            <div><label for="vj-mode">Start from</label><select id="vj-mode" class="select-input"><option value="token">New token (tok_) — /tokens or Flow</option><option value="src">Stored card (src_)</option></select></div>
+            <div><label for="vj-amount">amount (minor units)</label><input type="number" id="vj-amount" class="text-input" value="1000"></div>
+            <div><label for="vj-currency">currency</label><select id="vj-currency" class="select-input"><option>EUR</option><option>GBP</option><option>USD</option></select></div>
+        </div>
+        <ol class="vj-steps">
+            <li class="vj-step" id="vj-step-token">
+                <span class="vj-num">1</span>
+                <div class="vj-body">
+                    <div class="vj-title">Store the card <span class="sa-badge">customer present</span> <span class="sa-badge soft-good">CVV entered once</span></div>
+                    <div class="sa-note"><span data-vj="token">Card and CVV are typed once and become a <code>tok_</code>. Create a test one with <code>POST /tokens</code>, fill in the Flow card field below, or paste a token.</span><span data-vj="src">The first checkout turned the card into a reusable <code>src_</code>. Pick a saved card, or create a test one.</span></div>
+                    <div data-vj="token" class="vj-pick"><input type="text" id="vj-tok" class="text-input" placeholder="tok_…" autocomplete="off"><button type="button" id="vj-flow-tok" class="copy-btn">Tokenize Flow card field</button></div>
+                    <div data-vj="src" class="vj-pick"><select id="vj-src" class="select-input"></select></div>
+                    <div class="vj-out sa-note" id="vj-out-token"></div>
+                </div>
+                <button type="button" class="copy-btn">Create test token</button>
+            </li>
+            <li class="vj-step" id="vj-step-auth">
+                <span class="vj-num">2</span>
+                <div class="vj-body">
+                    <div class="vj-title">Authenticate (3DS) <span class="sa-badge">customer present</span> <span class="sa-badge soft-good">no CVV</span></div>
+                    <div class="sa-note"><code>POST /sessions</code> with <span data-vj="token"><code>source.type=token</code>. This <strong>uses up the token</strong> (paying with it now returns <code>token_used</code>), but the response carries <code>card.instrument_id</code>, a <code>src_</code> for the same card.</span><span data-vj="src"><code>source.type=id</code>.</span> Browser data is sent so a frictionless card finishes with no redirect.</div>
+                    <div class="vj-out sa-note" id="vj-out-auth"></div>
+                </div>
+                <button type="button" class="copy-btn">Authenticate</button>
+            </li>
+            <li class="vj-step" id="vj-step-pay">
+                <span class="vj-num">3</span>
+                <div class="vj-body">
+                    <div class="vj-title">Authorize <span class="sa-badge">customer present</span> <span class="sa-badge soft-good">no CVV</span></div>
+                    <div class="sa-note"><code>POST /payments</code> with the <code>src_</code> and <code>3ds.authentication_id</code> from step 2. <code>capture=false</code> holds the funds.</div>
+                    <input type="text" id="vj-cvv" class="text-input vj-cvv" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="CVV (optional)">
+                    <div class="vj-out sa-note" id="vj-out-pay"></div>
+                </div>
+                <button type="button" class="copy-btn">Authorize</button>
+            </li>
+            <li class="vj-step" id="vj-step-capture">
+                <span class="vj-num">4</span>
+                <div class="vj-body">
+                    <div class="vj-title">Capture <span class="sa-badge">server only</span> <span class="sa-badge soft-good">no CVV</span></div>
+                    <div class="sa-note"><code>POST /payments/{id}/captures</code> takes the held funds, for example when the order ships.</div>
+                    <div class="vj-out sa-note" id="vj-out-capture"></div>
+                </div>
+                <button type="button" class="copy-btn">Capture</button>
+            </li>
+            <li class="vj-step" id="vj-step-mit">
+                <span class="vj-num">5</span>
+                <div class="vj-body">
+                    <div class="vj-title">Charge again later <span class="sa-badge">customer absent</span> <span class="sa-badge soft-good">no CVV</span></div>
+                    <div class="sa-note">Same <code>src_</code>, <code>merchant_initiated=true</code> and <code>previous_payment_id</code> from step 3. There is nobody to ask for a CVV or a 3DS challenge.</div>
+                    <div class="vj-out sa-note" id="vj-out-mit"></div>
+                </div>
+                <button type="button" class="copy-btn">Charge again</button>
+            </li>
+        </ol>
+        <div class="va-actionbar"><button type="button" id="vj-reset" class="copy-btn">Start again</button><span class="sa-note" id="vj-score"></span></div>
     </div>
 
     <div class="va-add" id="va-add">

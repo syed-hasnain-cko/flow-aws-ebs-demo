@@ -602,7 +602,7 @@
         $('va-add-default').disabled = val('va-target') === 'none';
     }
 
-    function render() { renderList(); renderDetail(); populateTarget(); }
+    function render() { renderList(); renderDetail(); populateTarget(); document.dispatchEvent(new Event('vault:changed')); }
 
     function setAddMode(mode) {
         state.addMode = mode;
@@ -682,7 +682,32 @@
         render();
     }
 
-    window.SuiteVault = { onShow };
+    // Used by the reusable token journey (modules/vault-journey.js).
+    function cards() {
+        const own = Object.values(state.customers).flatMap(c => (c?.instruments || []).filter(i => i.type === 'card').map(i => ({ id: i.id, label: `${custName(c, c.id)} — ${instLabel(i)} — ${i.id}` })));
+        const loose = Object.entries(state.loose).filter(([, i]) => i?.type === 'card').map(([id, i]) => ({ id, label: `Unlinked — ${instLabel(i)} — ${id}` }));
+        return own.concat(loose);
+    }
+    async function addInstrument(body) {
+        const env = await createInstrumentCall(body);
+        if (!env.ok || !env.data?.id) { showToast('Create failed: ' + errText(env), 'error'); return null; }
+        const cid = env.data.customer?.id;
+        if (cid) await loadCustomer(cid, { quiet: true }); else { state.loose[env.data.id] = env.data; save(); }
+        render();
+        return env.data.id;
+    }
+
+    // Tokenizes the card field under "Add instrument" without storing it, then mounts a fresh field.
+    async function tokenizeCard() {
+        if (state.addMode !== 'flow') setAddMode('flow');
+        if (!state.flow.comp) throw new Error('Fill in the card field under "Add instrument · Flow tokenize" first');
+        const data = (await state.flow.comp.tokenize())?.data;                 // undefined while the field is invalid
+        if (!data?.token) throw new Error('Complete the card field under "Add instrument" first');
+        state.flow.needs = true; mountFlow();
+        return data.token;
+    }
+
+    window.SuiteVault = { onShow, cards, addInstrument, request, tokenizeCard };
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
