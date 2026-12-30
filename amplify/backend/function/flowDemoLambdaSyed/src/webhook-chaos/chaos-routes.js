@@ -161,6 +161,15 @@ router.post('/in/:id', route(async (req, res) => {
     const id = req.params.id, cfg = await relayConfig(id), event = req.body;
     if (!validEvent(event)) throw fail(422, 'Not a webhook event.');
     const subject = subjectOf(event);
+    // Checkout.com retries when it gets no timely answer (a cold start here can cause that). Only the rules may duplicate.
+    if (event.id) {
+        const key = `${id}|${String(event.id).slice(0, 80)}`;
+        if ((await store.all('chaos-got', key)).length) {
+            await log(id, { type: event.type, eventId: event.id, subject, action: 'retry ignored' });
+            return res.sendStatus(200);
+        }
+        await store.put('chaos-got', key, {}, { slot: true, ttlSec: RELAY_TTL_SEC });
+    }
     const rule = cfg.rules.hold.find(h => h.type === event.type);
     const seen = async () => (await store.all('chaos-seen', `${id}|${subject}|${rule.until}`)).length > 0;
     if (!rule || await seen()) await forward(id, cfg, event, 'forwarded');
