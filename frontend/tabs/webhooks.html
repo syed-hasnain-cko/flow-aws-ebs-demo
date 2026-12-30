@@ -5,6 +5,7 @@
     <div class="wh-tabs" role="tablist">
         <button class="wh-tab wh-view-btn active" data-view="manage" role="tab" type="button">⚙️ Manage workflows</button>
         <button class="wh-tab wh-view-btn" data-view="inspect" role="tab" type="button">🔍 Inspector</button>
+        <button class="wh-tab wh-view-btn" data-view="chaos" role="tab" type="button">🌪 Chaos</button>
     </div>
 
     <!-- ============ MANAGE ============ -->
@@ -60,6 +61,45 @@
             <div class="wh-toolbar" style="margin-top:8px"><button id="wh-live-refresh" class="wh-btn" type="button">↻ Refresh live feed</button></div>
             <div id="wh-live" class="settings-sub"></div>
         </details>
+    </div>
+    <!-- ============ CHAOS (modules/webhook-chaos.js) ============ -->
+    <div id="wh-view-chaos" style="display:none">
+        <div class="wc-modes" id="wc-modes"><button type="button" data-mode="send">✋ Send on demand</button><button type="button" data-mode="relay">🔁 Live relay</button></div>
+
+        <div class="inline-form">
+            <div class="form-group" style="flex:2"><label class="text-label" for="wc-url">Your staging listener</label><input id="wc-url" class="text-input" placeholder="https://… (public; localhost needs a tunnel)"></div>
+            <div class="form-group"><label class="text-label" for="wc-secret">Signature key</label><input id="wc-secret" class="text-input" type="password" autocomplete="off" placeholder="signs Cko-Signature"></div>
+            <div class="form-group"><label class="text-label" for="wc-auth">Authorization header</label><input id="wc-auth" class="text-input" type="password" autocomplete="off" placeholder="optional"></div>
+        </div>
+
+        <div id="wc-send-pane">
+            <div class="wc-step">1 · Events</div>
+            <div class="wc-line"><input id="wc-pay" class="text-input" placeholder="pay_… (real payment)" style="max-width:300px"><button type="button" class="wh-btn" id="wc-load">Load its webhooks</button><span class="wc-or">or mock</span></div>
+            <div class="wc-line" id="wc-mock"></div>
+            <div class="wc-line"><button type="button" class="wh-btn" id="wc-build">Build mock events</button></div>
+            <div class="wc-step">2 · Break it</div>
+            <div class="wc-line">
+                <button type="button" class="wh-btn" data-preset="order">In order</button>
+                <button type="button" class="wh-btn" data-preset="capture-first">Captured before approved</button>
+                <button type="button" class="wh-btn" data-preset="duplicate">Duplicate 500 ms apart</button>
+                <button type="button" class="wh-btn" data-preset="drop">Drop one</button>
+                <button type="button" class="wh-btn" data-preset="reverse">Reverse</button>
+                <button type="button" class="wh-btn" data-preset="shuffle">Shuffle</button>
+            </div>
+            <div class="wc-queue" id="wc-queue"></div>
+            <div class="wc-line"><button type="button" class="wh-btn primary" id="wc-send">▶ Send</button></div>
+            <div class="wc-line" id="wc-poll"></div>
+        </div>
+
+        <div id="wc-relay-pane" style="display:none">
+            <div class="wc-step">Rules <button type="button" class="copy-btn" id="wc-mine">Use the events my workflows enable</button></div>
+            <div class="wc-rules" id="wc-rules"></div>
+            <div id="wc-holds"></div>
+            <div class="wc-line"><button type="button" class="wh-btn" id="wc-add-hold">＋ Reorder: hold one until another</button></div>
+            <div class="wc-line"><button type="button" class="wh-btn primary" id="wc-start">▶ Start relay</button><button type="button" class="wh-btn" id="wc-stop">■ Stop</button><span id="wc-state"></span></div>
+            <div class="settings-sub">On the default account the relay receives everyone's sandbox events. Use your own account (Settings) to see only yours.</div>
+            <div id="wc-log"></div>
+        </div>
     </div>
 </div>
 

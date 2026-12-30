@@ -103,6 +103,7 @@ All routes defined in `amplify/backend/function/src/flowDemoSyedLambda/api-route
 - `POST /payouts` — Create payout (proxies to CKO `/payments`, injects `source.type: currency_account`)
 - `POST /card-metadata` — Proxy to CKO `POST /metadata/card`; used for payout eligibility pre-check (Beta API)
 - `POST /standalone/testlab` — Test Lab proxy (allowlisted sandbox operations, optional idempotency key; `testlab/testlab-routes.js`, see `docs/test-lab.md`)
+- `POST /standalone/chaos/send`, `POST /standalone/chaos/relay`, `POST /standalone/chaos/in/:id`, `GET|POST|DELETE /standalone/chaos/relay/:id…` — Webhook chaos (`webhook-chaos/chaos-routes.js`, see `docs/webhook-chaos.md`)
 - `GET /testdata/config`, `POST /testdata/seal`, `POST /testdata/call` — Test Data Generator (allowlisted sandbox-only operations, see `docs/test-data-generator.md`; file `testdata/testdata-routes.js`)
 
 ### Competitor Testing — Stripe Endpoints
@@ -189,3 +190,4 @@ Per-feature history, design decisions, verified sandbox facts and pitfalls were 
 | [`docs/wallet-onboarding.md`](docs/wallet-onboarding.md) | Wallet Onboarding tab (Apple Pay domains / CSR / certificate, Google Pay enrollment), merchant profiles + sealed keys |
 | [`docs/security.md`](docs/security.md) | Security audit (2026-11-06): what was fixed (Forward credentials), what is still open |
 | [`docs/test-lab.md`](docs/test-lab.md) | Test Lab: decline / 3DS / AFT / payout test cards with docs-vs-sandbox verdicts, idempotency scenarios, verified sandbox facts |
+| [`docs/webhook-chaos.md`](docs/webhook-chaos.md) | Webhooks → Chaos view: out-of-order / duplicate / dropped deliveries to a merchant listener, live relay, outbound URL guard |

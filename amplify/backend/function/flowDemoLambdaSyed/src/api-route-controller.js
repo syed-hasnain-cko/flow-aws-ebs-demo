@@ -855,6 +855,7 @@ router.use('/disputes', require('./disputes/disputes-routes'));
 router.use('/wallet-onboarding', require('./wallet-onboarding/wallet-onboarding-routes'));
 router.use('/testdata', require('./testdata/testdata-routes'));
 router.use('/standalone/testlab', require('./testlab/testlab-routes'));
+router.use('/standalone/chaos', require('./webhook-chaos/chaos-routes'));
 const standaloneRoutes = require('./standalone/standalone-routes');
 router.use('/standalone', standaloneRoutes);
 

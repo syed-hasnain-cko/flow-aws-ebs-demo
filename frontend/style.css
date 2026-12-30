@@ -1991,3 +1991,32 @@ header :where(button, a[href], select, [role="button"]):focus-visible { outline-
    Flow still lays out and loads normally; the class is removed when the placeholder is. */
 .flow-host-loading { height: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border-width: 0 !important;
     overflow: hidden !important; opacity: 0; pointer-events: none; }
+
+/* Webhooks → Chaos */
+.wc-modes { display:inline-flex; gap:4px; padding:4px; border:1px solid var(--border); border-radius:10px; margin-bottom:14px; }
+.wc-modes button { background:none; border:0; border-radius:8px; padding:7px 14px; font:inherit; font-size:13px; font-weight:600; color:var(--text-secondary); cursor:pointer; }
+.wc-modes button.on { background:var(--accent); color:#fff; }
+.wc-step { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--text-secondary); margin:16px 0 8px; display:flex; gap:10px; align-items:center; }
+.wc-line { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px; }
+.wc-or { font-size:12px; color:var(--text-secondary); }
+.wc-pick, .wc-rule button, .wc-card-btns button { background:var(--bg-subtle); color:var(--text); border:1px solid var(--border-strong); border-radius:999px; padding:4px 10px; font:inherit; font-size:12px; cursor:pointer; }
+.wc-pick.on, .wc-rule button.on, .wc-card-btns button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+.wc-card-btns button:disabled { opacity:.35; cursor:default; }
+.wc-type { display:inline-block; font-size:12px; font-weight:700; padding:3px 8px; border-radius:6px; background:hsl(var(--h) 70% 45% / .16); border-left:4px solid hsl(var(--h) 70% 45%); }
+.wc-queue { display:flex; gap:10px; overflow-x:auto; padding:4px 0 10px; }
+.wc-card { flex:0 0 220px; border:1px solid var(--border-strong); border-radius:10px; padding:10px; display:flex; flex-direction:column; gap:8px; }
+.wc-card.dropped { border-style:dashed; opacity:.55; }
+.wc-card-top { display:flex; justify-content:space-between; font-size:12px; font-weight:700; }
+.wc-card-top em { font-weight:400; color:#f59e0b; }
+.wc-card-btns { display:flex; gap:4px; }
+.wc-res { font-size:12px; }
+#wh-view-chaos b.ok { color:#10b981; }
+#wh-view-chaos b.bad { color:#ef4444; }
+.wc-rules { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap:6px; margin-bottom:10px; }
+.wc-rule { display:flex; gap:6px; align-items:center; }
+.wc-rule .wc-type { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.wc-hold { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; font-size:13px; }
+.wc-hold select { width:auto; }
+.wc-row { display:grid; grid-template-columns:24px 80px minmax(150px,1fr) 130px minmax(110px,1fr) 80px 80px; gap:8px; align-items:center; font-size:12px; padding:6px 0; border-top:1px solid var(--border); }
+.wc-row.dropped { opacity:.55; }
+.wc-row.held { background:rgba(245,158,11,.1); }

@@ -32,7 +32,7 @@
     document.getElementById('standalone-tab').innerHTML = loadSync('tabs/standalone.html?v=20261225b');
     document.getElementById('forward-tab').innerHTML = loadSync('tabs/forward.html?v=20261112a');
     document.getElementById('competitors-tab').innerHTML = loadSync('tabs/competitors/index.html');
-    document.getElementById('webhooks-tab').innerHTML = loadSync('tabs/webhooks.html?v=20261105c');
+    document.getElementById('webhooks-tab').innerHTML = loadSync('tabs/webhooks.html?v=20261230b');
     document.getElementById('testdata-tab').innerHTML = loadSync('tabs/testdata.html?v=20261112d');
     document.getElementById('testlab-tab').innerHTML = loadSync('tabs/test-lab.html?v=20261230a');
     document.getElementById('settings-tab').innerHTML = loadSync('tabs/settings.html?v=20261106c');

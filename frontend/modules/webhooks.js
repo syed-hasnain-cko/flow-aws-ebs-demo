@@ -26,6 +26,7 @@
     function showView(v) {
         $('wh-view-manage').style.display = v === 'manage' ? '' : 'none';
         $('wh-view-inspect').style.display = v === 'inspect' ? '' : 'none';
+        $('wh-view-chaos').style.display = v === 'chaos' ? '' : 'none';
         document.querySelectorAll('.wh-view-btn').forEach(b => { const on = b.dataset.view === v; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
     }
 
