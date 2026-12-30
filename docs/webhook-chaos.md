@@ -14,7 +14,7 @@ Tests how a merchant's staging webhook listener copes with out-of-order, duplica
 - The merchant's signature key is never in `localStorage` or logs; for the relay it is AES-GCM sealed (`CONFIG_SEAL_KEY`) in the webhook store with a 1 h TTL.
 - `Cko-Signature` = HMAC-SHA256 hex of the exact body sent. The body is re-serialised `{id,type,created_on,data}`, so it is not byte-identical to Checkout.com's original delivery.
 - The relay always answers Checkout.com 200 and ignores a repeated event id (logged as "retry ignored"), so CKO retries don't add unplanned deliveries. Replaying an event from the Inspector into a running relay is ignored too.
-- Cold start (measured 2026-12-30): a fresh container on the 128 MB Lambda took 11–12 s to answer its first request. Using this app's own `/webhook` as a test listener can therefore hit the 8 s timeout on the first try.
+- Cold start (measured 2026-12-30): at 128 MB a fresh container took 11–12 s to answer its first request. The Lambda was raised to 512 MB the same day (AWS configuration, not in the repo): 3.3–3.5 s. Deploy scripts replace only code, so they keep it.
 - Deliveries to the merchant are not written to the API log (CKO exchanges only).
 - Drop + polling fallback: for a real payment the screen shows what `GET /payments/{id}` returns. Mock payment ids do not exist in Checkout.com.
 - On the default account the relay sees every event of the shared sandbox account.
