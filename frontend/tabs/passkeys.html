@@ -1,0 +1,47 @@
+<div class="context-area">
+    <h2 class="section-header">Passkeys</h2>
+    <div class="pk-facts">
+        <span>Visa only</span><span>Browser only (no in-app WebViews)</span><span>Falls back to 3DS automatically</span><span class="warn">Sandbox passkey is simulated</span>
+    </div>
+
+    <div class="pk-label">1 · Pick the customer moment</div>
+    <div class="pk-cards" id="pk-cards"></div>
+
+    <div class="pk-label">2 · Pick how you integrate</div>
+    <div class="pk-options">
+        <div><span>Integration</span><div class="pk-seg" id="pk-path"></div></div>
+        <div><span>preferred_experiences</span><div class="pk-seg" id="pk-pref"></div></div>
+        <div><span>Customer sees it</span><div class="pk-seg" id="pk-view"></div></div>
+        <div id="pk-allow-box"><span>iframe allows passkeys</span><div class="pk-seg" id="pk-allow"></div></div>
+    </div>
+    <div class="pk-inputs">
+        <label>Email <input type="email" id="pk-email" class="text-input" value="passkey.demo@example.com"></label>
+        <label>Amount (minor) <input type="number" id="pk-amount" class="text-input" value="1000" min="1"></label>
+        <label>Currency <select id="pk-currency" class="select-input"><option>GBP</option><option>EUR</option><option>USD</option></select></label>
+    </div>
+    <details class="pk-request"><summary>Request you would send</summary><pre id="pk-preview"></pre></details>
+
+    <div class="pk-bar">
+        <button type="button" class="main-button" id="pk-run">▶ Start</button>
+        <button type="button" class="copy-btn" id="pk-reset">Reset</button>
+    </div>
+
+    <div class="pk-journey" id="pk-journey"></div>
+
+    <div class="pk-stage" id="pk-stage" style="display:none">
+        <div class="pk-stage-head"><code id="pk-allow-code"></code><a id="pk-open" target="_blank" rel="noopener">Open in a new tab ↗</a></div>
+        <div id="pk-frame"></div>
+    </div>
+
+    <div id="pk-result"></div>
+
+    <div class="pk-label">Before going live</div>
+    <ol class="pk-live">
+        <li>Ask your account manager to enable passkeys (Visa also has to enable the account).</li>
+        <li>Send the customer's email.</li>
+        <li>Embedding the page? Add the <code>allow</code> attribute to it and every parent iframe.</li>
+        <li>Keep sending 3DS data, so the fallback works.</li>
+        <li>Recommended: omit <code>preferred_experiences</code> and let Checkout.com choose.</li>
+    </ol>
+    <p class="pk-docs"><a href="https://www.checkout.com/docs/payments/authenticate-payments/scheme-passkeys" target="_blank" rel="noopener">Scheme passkeys docs ↗</a></p>
+</div>

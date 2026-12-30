@@ -190,4 +190,5 @@ Per-feature history, design decisions, verified sandbox facts and pitfalls were 
 | [`docs/wallet-onboarding.md`](docs/wallet-onboarding.md) | Wallet Onboarding tab (Apple Pay domains / CSR / certificate, Google Pay enrollment), merchant profiles + sealed keys |
 | [`docs/security.md`](docs/security.md) | Security audit (2026-11-06): what was fixed (Forward credentials), what is still open |
 | [`docs/test-lab.md`](docs/test-lab.md) | Test Lab: decline / 3DS / AFT / payout test cards with docs-vs-sandbox verdicts, idempotency scenarios, verified sandbox facts |
+| [`docs/passkeys.md`](docs/passkeys.md) | Passkeys tab: Visa scheme passkeys (enrol / verify / fallback), sandbox test cards, iframe permissions, verified sandbox facts |
 | [`docs/webhook-chaos.md`](docs/webhook-chaos.md) | Webhooks → Chaos view: out-of-order / duplicate / dropped deliveries to a merchant listener, live relay, outbound URL guard |

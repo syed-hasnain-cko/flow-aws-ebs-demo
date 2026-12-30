@@ -2020,3 +2020,49 @@ header :where(button, a[href], select, [role="button"]):focus-visible { outline-
 .wc-row { display:grid; grid-template-columns:24px 80px minmax(150px,1fr) 130px minmax(110px,1fr) 80px 80px; gap:8px; align-items:center; font-size:12px; padding:6px 0; border-top:1px solid var(--border); }
 .wc-row.dropped { opacity:.55; }
 .wc-row.held { background:rgba(245,158,11,.1); }
+
+/* ===== Passkeys tab ===== */
+.pk-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+.pk-facts span { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: var(--bg-chip); color: var(--text-secondary); }
+.pk-facts span.warn { background: var(--status-action-bg); color: var(--status-action-text); }
+.pk-label { margin: 18px 0 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-secondary); }
+.pk-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.pk-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-card); color: var(--text-primary); cursor: pointer; font: inherit; }
+.pk-card.active { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+.pk-card .ico { font-size: 24px; }
+.pk-card i { color: var(--success); font-style: normal; }
+.pk-card span, .pk-card small { font-size: 12px; color: var(--text-secondary); }
+.pk-card code { font-size: 13px; }
+.pk-options, .pk-inputs { display: flex; flex-wrap: wrap; gap: 14px; }
+.pk-options > div > span, .pk-inputs label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-secondary); }
+.pk-options > div > span { margin-bottom: 4px; }
+.pk-inputs { margin-top: 12px; }
+.pk-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); overflow: hidden; }
+.pk-seg button { border: 0; background: var(--bg-card); color: var(--text-secondary); padding: 7px 12px; font: inherit; font-size: 12px; cursor: pointer; }
+.pk-seg button.active { background: var(--primary); color: var(--text-on-primary); }
+.pk-request { margin-top: 12px; font-size: 12px; }
+.pk-request summary { cursor: pointer; color: var(--text-secondary); }
+.pk-request pre { background: var(--pre-bg); color: var(--pre-color); padding: 12px; border-radius: var(--radius-sm); overflow: auto; }
+.pk-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.pk-journey { display: flex; gap: 4px; margin: 18px 0; overflow-x: auto; }
+.pk-node { flex: 1; min-width: 110px; text-align: center; opacity: .45; border-top: 3px solid var(--border); padding-top: 8px; }
+.pk-node .dot { font-size: 22px; }
+.pk-node b { display: block; font-size: 12px; }
+.pk-node span { display: block; font-size: 11px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.pk-node.pass, .pk-node.stop, .pk-node.wait, .pk-node.skip { opacity: 1; }
+.pk-node.pass { border-top-color: var(--success); }
+.pk-node.stop { border-top-color: var(--error); }
+.pk-node.wait { border-top-color: var(--warning); }
+.pk-node.skip { opacity: .7; border-top-style: dashed; }
+.pk-stage { border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.pk-stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--bg-subtle); font-size: 11px; }
+.pk-stage-head code { overflow-wrap: anywhere; }
+.pk-stage iframe { display: block; width: 100%; height: 640px; border: 0; background: #fff; }
+.pk-blocked { padding: 12px; font-size: 13px; }
+.pk-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin: 14px 0; }
+.pk-rows > div { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; }
+.pk-rows dt { font-size: 11px; color: var(--text-secondary); }
+.pk-rows dd { margin: 2px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+.pk-note { font-size: 12px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--status-action-bg); color: var(--status-action-text); }
+.pk-live { font-size: 13px; color: var(--text-secondary); line-height: 1.8; padding-left: 18px; }
+.pk-docs { font-size: 12px; }

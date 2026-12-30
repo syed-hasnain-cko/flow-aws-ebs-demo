@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Authentication returned</title>
+    <style>body { font-family: system-ui, sans-serif; display: grid; place-content: center; min-height: 100vh; margin: 0; text-align: center; color: #0F172A; background: #F8FAFC; }</style>
+</head>
+<body>
+    <p id="msg"></p>
+    <script>
+        // success_url / failure_url of the Passkeys tab: tell the tab that opened or embeds us.
+        (function () {
+            var result = new URLSearchParams(location.search).get('r') === 'success' ? 'success' : 'failure';
+            document.getElementById('msg').textContent = (result === 'success' ? '✅ Returned to success_url' : '❌ Returned to failure_url') + ' — see the result on the Passkeys page.';
+            var target = window.opener || (window.parent !== window ? window.parent : null);
+            if (target) target.postMessage({ type: 'cko-passkey-return', result: result }, location.origin);
+        })();
+    </script>
+</body>
+</html>
