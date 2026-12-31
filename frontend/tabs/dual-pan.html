@@ -1,0 +1,41 @@
+<div class="context-area">
+    <h2 class="section-header">Dual PAN fallback</h2>
+    <p class="dp-lead">Send your network token <b>and</b> the card number. One request; Checkout.com decides whether to use the card.</p>
+    <div class="pk-facts">
+        <span>Third-party network tokens only</span><span>You handle card numbers (PCI SAQ-D)</span><span>Card must match the token (BIN check)</span>
+    </div>
+
+    <div class="pk-label">1 · What happens to the token?</div>
+    <div class="pk-cards" id="dp-cards"></div>
+
+    <div class="pk-label">2 · Your request</div>
+    <div class="pk-options" id="dp-options">
+        <div><span>Who starts the payment</span><div class="pk-seg" id="dp-who"></div></div>
+        <div><span>fallback_source</span><div class="pk-seg" id="dp-fb"></div></div>
+    </div>
+    <div class="dp-expect" id="dp-expect"></div>
+    <details class="pk-request"><summary>Request you would send</summary><pre id="dp-preview"></pre></details>
+
+    <div class="pk-bar">
+        <button type="button" class="main-button" id="dp-run">▶ Pay</button>
+    </div>
+
+    <div id="dp-flow"></div>
+
+    <div class="pk-stage" id="dp-stage" style="display:none">
+        <div class="pk-stage-title">👇 Customer's screen — 3DS on the card</div>
+        <div class="pk-stage-head"><code>_links.redirect.href</code><a id="dp-open" target="_blank" rel="noopener">Open in a new tab ↗</a></div>
+        <div id="dp-frame"></div>
+    </div>
+
+    <div id="dp-result"></div>
+
+    <div class="pk-label">Know before you integrate</div>
+    <ul class="pk-live">
+        <li>Read <code>processing.fallback_source_used</code> and <code>processing.pan_type_processed</code> (<code>dpan</code> = token, <code>fpan</code> = card). The Dashboard may still show the token.</li>
+        <li>The switch to 3DS needs <code>3ds.allow_upgrade: true</code> and a customer: merchant-initiated payments are never upgraded.</li>
+        <li>A retry can be slow. Always send a <code>Cko-Idempotency-Key</code>, and replay it if your call times out.</li>
+        <li>The docs also list <code>20003</code> and <code>20030</code> as retry codes; neither retried on this sandbox account.</li>
+    </ul>
+    <p class="pk-docs"><a href="https://www.checkout.com/docs/payments/accept-payments/accept-a-payment-using-the-payments-api#Request_a_payment_with_a_fallback_card" target="_blank" rel="noopener">Fallback card docs ↗</a></p>
+</div>

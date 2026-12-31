@@ -9,10 +9,10 @@
 <body>
     <p id="msg"></p>
     <script>
-        // success_url / failure_url of the Passkeys tab: tell the tab that opened or embeds us.
+        // success_url / failure_url of the Passkeys and Dual PAN tabs: tell the tab that opened or embeds us.
         (function () {
             var result = new URLSearchParams(location.search).get('r') === 'success' ? 'success' : 'failure';
-            document.getElementById('msg').textContent = (result === 'success' ? '✅ Returned to success_url' : '❌ Returned to failure_url') + ' — see the result on the Passkeys page.';
+            document.getElementById('msg').textContent = (result === 'success' ? '✅ Returned to success_url' : '❌ Returned to failure_url') + ' — see the result on the page you came from.';
             var target = window.opener || (window.parent !== window ? window.parent : null);
             if (target) target.postMessage({ type: 'cko-passkey-return', result: result }, location.origin);
         })();

@@ -13,7 +13,7 @@
     }
 
     // 1. Inject the main shell (header, tab buttons, sidebar, modal, loader overlay)
-    document.getElementById('app').innerHTML = loadSync('tabs/main.html?v=20261230c');
+    document.getElementById('app').innerHTML = loadSync('tabs/main.html?v=20261231a');
 
     document.body.classList.add('app-docked');   // docked API log + side nav layout (index.html only)
 
@@ -29,6 +29,7 @@
     document.getElementById('smart-dunning-tab').innerHTML = loadSync('tabs/smart-dunning.html?v=20261106h');
     document.getElementById('nh3ds-tab').innerHTML = loadSync('tabs/nh3ds.html?v=20261109a');
     document.getElementById('passkeys-tab').innerHTML = loadSync('tabs/passkeys.html?v=20261230d');
+    document.getElementById('dual-pan-tab').innerHTML = loadSync('tabs/dual-pan.html?v=20261231a');
     document.getElementById('wallet-onboarding-tab').innerHTML = loadSync('tabs/wallet-onboarding.html?v=20261106k');
     document.getElementById('standalone-tab').innerHTML = loadSync('tabs/standalone.html?v=20261225b');
     document.getElementById('forward-tab').innerHTML = loadSync('tabs/forward.html?v=20261112a');

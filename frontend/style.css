@@ -2081,3 +2081,24 @@ header :where(button, a[href], select, [role="button"]):focus-visible { outline-
 .pk-rows dd { margin: 2px 0 0; font-size: 13px; overflow-wrap: anywhere; }
 .pk-live { font-size: 13px; color: var(--text-secondary); line-height: 1.8; padding-left: 18px; }
 .pk-docs { font-size: 12px; }
+
+/* ===== Dual PAN tab (shares the .pk-* building blocks) ===== */
+.dp-lead { margin: 0 0 10px; font-size: 14px; color: var(--text-secondary); }
+.dp-expect { margin-top: 12px; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px dashed var(--border-strong); background: var(--bg-subtle); font-size: 13px; }
+.dp-flow { display: flex; align-items: stretch; gap: 8px; margin: 18px 0 12px; scroll-margin-top: 90px; }
+.dp-lane { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 14px 10px; border: 2px solid var(--border); border-radius: var(--radius-md); background: var(--bg-card); }
+.dp-lane .ico { font-size: 28px; }
+.dp-lane > span:last-child { font-size: 12px; color: var(--text-secondary); overflow-wrap: anywhere; }
+.dp-lane.good { border-color: var(--success); }
+.dp-lane.bad { border-color: var(--error); }
+.dp-lane.wait { border-color: var(--warning); animation: dp-pulse 1.2s ease-in-out infinite; }
+.dp-lane.off { opacity: .5; border-style: dashed; }
+.dp-link { flex: 0 0 140px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; text-align: center; font-size: 12px; color: var(--text-muted); }
+.dp-link i { font-style: normal; font-size: 26px; }
+.dp-link.go { color: var(--primary); font-weight: 700; }
+.dp-link.off i { visibility: hidden; }
+.dp-link em { font-style: normal; font-variant-numeric: tabular-nums; }
+.dp-mismatch { font-size: 12px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--status-action-bg); color: var(--status-action-text); }
+#dual-pan-tab .pk-card code { font-size: 12px; }
+@keyframes dp-pulse { 50% { box-shadow: 0 0 0 4px var(--primary-glow); } }
+@media (max-width: 640px) { .dp-flow { flex-direction: column; } .dp-link { flex-basis: auto; } .dp-link i { transform: rotate(90deg); } }
