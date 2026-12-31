@@ -115,6 +115,8 @@ async function confirmPaymentSetup(setupId, methodName){
     try {
         const queryParams = new URLSearchParams({ setupId, methodName });
         const res = await fetch(`${window.APP_CONFIG.apiBaseUrl}/confirm-payment-setups?${queryParams.toString()}`, { method: 'POST' });
+        // Our backend stops waiting at 25 s; Checkout.com may still be creating the payment
+        if (res.status === 502 || res.status === 504) return await waitForSetupPayment(setupId);
         const response = await res.json();
         const logStatus = res.ok ? (response.id ? 201 : 200) : res.status;
         await addToApiLog('POST', `confirm ${methodName} payment setup: ${response.id || setupId} - /payments/setups/${setupId}/confirm/${methodName}`, logStatus, {}, response);
@@ -123,6 +125,22 @@ async function confirmPaymentSetup(setupId, methodName){
         showKlarnaToast('Failed to confirm payment setup. Please try again.', 'error');
         console.error('confirmPaymentSetup error:', e);
     }
+}
+
+async function waitForSetupPayment(setupId) {
+    showKlarnaToast('Checkout.com is taking longer than usual — waiting for the payment…', 'warning');
+    const base = window.APP_CONFIG.apiBaseUrl;
+    const until = Date.now() + 80000;
+    while (Date.now() < until) {
+        await new Promise(resolve => setTimeout(resolve, 4000));
+        const setup = await (await fetch(`${base}/get-payment-setup?setupId=${setupId}`)).json();
+        const id = setup.latest_payment?.id;
+        if (!id) continue;
+        const payment = await (await fetch(`${base}/get-payment-details?paymentId=${id}`)).json();
+        addToApiLog('GET', `payment created after confirm: ${id} - /payments/${id}`, 200, {}, payment, `https://api.sandbox.checkout.com/payments/${id}`);
+        return { latest_payment: payment };
+    }
+    return { error_codes: ['no payment after 80 seconds — the method may be unavailable in the sandbox'] };
 }
 
 async function updatePaymentDetailsData(id){

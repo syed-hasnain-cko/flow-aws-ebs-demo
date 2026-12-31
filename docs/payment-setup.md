@@ -107,4 +107,9 @@ The account lists 29 Payment Setup methods. `samsungpay` had no UI, and `googlep
 
 - **Simulated network token** = `payment_methods.<wallet>.network_token` + `payment_methods.auto_confirm: "<wallet>"`. The PUT itself takes the payment (`latest_payment` in the response); there is no confirm call. Without `auto_confirm` the method is `invalid` (`<wallet>_network_token_auto_confirm_required`).
 - Verified on the sandbox: all four reached `Authorized 10000` (wallets via network token).
-- Seen while probing, not changed: confirm returned an error for `alma` (422 `payment_flow_invalid`), `octopus` and `bizum` (502).
+
+### Confirm failures looked into (2026-12-31)
+- `alma`: 422 `payment_flow_invalid` with `capture: false`, redirect with `capture: true` (checked at 100, 1000, 10000). The tab forces capture on (`FORCED_CAPTURE`).
+- `bizum`: confirm takes ~46 s (`Pending`), past the Lambda's 25 s → 502. The payment still appears as `latest_payment` on the setup ~50 s in; `confirmPaymentSetup` polls for it after a 502/504.
+- `octopus`: confirm took ~50 s and returned 422 `apm_service_unavailable` when called directly (sandbox service). The tab shows a failure after waiting. When it works, the redirect is `processing.landing_url`.
+- A confirm that creates no payment used to land on the success page; it now shows the error.

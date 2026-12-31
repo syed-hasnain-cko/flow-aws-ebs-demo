@@ -198,6 +198,9 @@ const METHODS_WITH_ORDER_ITEMS = new Set(['klarna', 'paypal', 'kakaopay', 'alipa
 
 // Informational notes shown above the fields for certain methods
 const METHOD_NOTES = {
+    alma: 'ℹ️ Alma needs capture on (switched on for you); without it the confirm is rejected with payment_flow_invalid.',
+    bizum: 'ℹ️ The sandbox confirm can take about 50 seconds. The page waits for the payment.',
+    octopus: 'ℹ️ Requires HKD, amount ending in 0. The sandbox service may answer apm_service_unavailable.',
     twint: 'ℹ️ Twint requires CHF — currency will be set to CHF automatically when you patch.',
     kakaopay: 'ℹ️ KakaoPay requires KRW — currency will be set to KRW automatically when you patch.',
     sepa: 'ℹ️ SEPA requires EUR currency and a European bank account (IBAN). Mandate details are mandatory.',
@@ -217,7 +220,6 @@ const METHOD_NOTES = {
     stcpay: 'ℹ️ stc pay requires SAR — currency will be set to SAR automatically when you patch. Sandbox test phone: country code 111, number 222222222 — use a real-looking non-test number and the gateway hangs for ~20s before returning "unavailable". After patching, enter OTP 123 below for a successful flow (321/456/789/420 simulate declines).',
     vipps: 'ℹ️ Vipps requires NOK — currency will be set to NOK automatically when you patch.',
     wechatpay: '⚠️ WeChat Pay requires CNY, but per Checkout.com\'s own docs it "does not provide a dedicated sandbox environment" — testing only works with low-value transactions in production. `payment_methods.wechatpay` is also marked read-only in the API schema (it has no client-settable fields at all), which is why it always reports "property_required" here regardless of what you send. This is an environment limitation, not a missing field — nothing in this sandbox channel can resolve it.',
-    octopus: 'ℹ️ Octopus requires HKD (Hong Kong Dollar) — currency will be set to HKD automatically when you patch.',
     swish: 'ℹ️ Swish requires SEK (Swedish Krona) — currency will be set to SEK automatically when you patch.',
 };
 
@@ -238,6 +240,9 @@ const FORCED_CURRENCY = {
     octopus:   'HKD',
     swish:     'SEK',
 };
+
+// Methods that are only accepted with capture on (Alma confirm otherwise returns 422 payment_flow_invalid).
+const FORCED_CAPTURE = new Set(['alma']);
 
 // Methods whose gateway rejects a reference containing anything but letters/numbers
 // (e.g. "#Order_123" fails with reference_invalid) — sanitized to alphanumeric-only at patch time.

@@ -207,6 +207,18 @@ function handleToggleChange() {
         currencyEl.value = (method && FORCED_CURRENCY[method]) ? FORCED_CURRENCY[method] : 'EUR';
     }
 
+    // Some methods only work with capture on; restore the previous choice when switching away
+    const captureEl = document.getElementById('setup-capture-toggle');
+    if (captureEl) {
+        if (this.checked && FORCED_CAPTURE.has(this.dataset.method)) {
+            captureEl.dataset.before ??= String(captureEl.checked);
+            captureEl.checked = true;
+        } else if (captureEl.dataset.before !== undefined) {
+            captureEl.checked = captureEl.dataset.before === 'true';
+            delete captureEl.dataset.before;
+        }
+    }
+
     const activeToggles = Array.from(document.querySelectorAll('.method-toggle:checked')).map(t => t.dataset.method);
     const inputsArea = document.getElementById('dynamic-inputs-area');
     const patchBtn = document.getElementById('patch-setup-btn');
@@ -887,8 +899,19 @@ function renderConfirmButton(setupId, methodName, label, clientToken = 'Klarna T
                 console.log("Confirmation Response:", data);
 
                 const payment = getConfirmedPayment(data);
-                if (payment._links?.redirect) {
-                    window.location.href = payment._links.redirect.href;
+                // Octopus returns its QR page in processing.landing_url instead of _links.redirect
+                const next = payment._links?.redirect?.href || payment.processing?.landing_url;
+                if (next) {
+                    window.location.href = next;
+                } else if (!payment.id?.startsWith('pay_')) {
+                    // No payment was created: say why, don't send the user to the success page
+                    const reason = (data?.error_codes || [data?.error_type || 'no payment was returned']).join(', ');
+                    setStatus(document.getElementById('final-status-area'), 'error', `${methodName.toUpperCase()} confirm failed: ${reason}`);
+                    document.getElementById('setup-json-output').innerText = JSON.stringify(data, null, 2);
+                    btn.disabled = false;
+                    btn.style.opacity = "1";
+                    btn.style.cursor = "pointer";
+                    btn.innerText = "Retry Confirmation";
                 } else {
                     document.getElementById('setup-json-output').innerText = JSON.stringify(data, null, 2);
                     btn.style.display = 'none';
@@ -1220,6 +1243,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const currencyEl = document.getElementById('setup-currency');
             if (currencyEl) currencyEl.value = FORCED_CURRENCY[activeMethodForCurrency];
         }
+
+        if (FORCED_CAPTURE.has(activeMethodForCurrency)) document.getElementById('setup-capture-toggle').checked = true;
 
         // Some gateways (e.g. Benefit) reject a reference containing anything but letters/numbers
         let reference = '#Order_' + Math.floor(Math.random() * 1000) + 1;
