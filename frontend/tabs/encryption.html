@@ -1,0 +1,45 @@
+<div class="context-area">
+    <h2 class="section-header">Field-level encryption</h2>
+    <p class="dp-lead">Lock the card data with Checkout.com’s <b>public</b> key. Only Checkout.com can open it, so your logs, proxies and load balancers never see it.</p>
+    <div class="fe-steps" id="fe-steps"></div>
+
+    <div class="pk-label">1 · Your key</div>
+    <div id="fe-key"></div>
+    <details class="pk-request fe-paste">
+        <summary>Use a different key (your own account)</summary>
+        <div class="inline-form"><div class="form-group"><label class="text-label" for="fe-kid">Key ID (kid)</label><input type="text" id="fe-kid" class="text-input" autocomplete="off"></div></div>
+        <label class="text-label" for="fe-pem">Public key (PEM)</label>
+        <textarea id="fe-pem" class="text-input" placeholder="-----BEGIN PUBLIC KEY-----" autocomplete="off"></textarea>
+        <button type="button" class="main-button" id="fe-save">Save in this browser</button>
+        <button type="button" class="copy-btn" id="fe-clear">Remove</button>
+    </details>
+
+    <div class="pk-label">2 · What do you want to protect?</div>
+    <div class="pk-options" id="fe-options">
+        <div><span>Payment</span><div class="pk-seg" id="fe-flow"></div></div>
+        <div><span>Encrypt</span><div class="pk-seg" id="fe-scope"></div></div>
+        <div><span>Test card</span><input type="text" id="fe-card" class="text-input" inputmode="numeric"></div>
+    </div>
+
+    <div class="pk-label">3 · Encrypt</div>
+    <div class="pk-bar"><button type="button" class="main-button" id="fe-encrypt">🔒 Encrypt</button></div>
+    <div id="fe-sealed"></div>
+
+    <div class="pk-label">4 · Send</div>
+    <div class="pk-bar"><button type="button" class="main-button" id="fe-send" disabled>▶ Send to Checkout.com</button></div>
+    <div id="fe-result"></div>
+
+    <div class="pk-label">5 · Break it on purpose</div>
+    <div class="fe-breaks" id="fe-breaks"></div>
+
+    <details class="pk-request"><summary>Code for your server (Node.js)</summary><pre id="fe-code"></pre></details>
+
+    <div class="pk-label">Know before you integrate</div>
+    <ul class="pk-live">
+        <li>Checkout.com issues the key pair and must enable encryption for your client ID. Never generate your own pair.</li>
+        <li>Only <code>source</code>, <code>source.number</code>, <code>destination</code>, <code>destination.number</code> (two at most), or the whole body.</li>
+        <li>Requests only: responses and webhooks are not encrypted.</li>
+        <li>Encrypt the JSON value: a card number is encrypted <i>with its quotes</i>.</li>
+    </ul>
+    <p class="pk-docs"><a href="https://www.checkout.com/docs/payments/manage-payments/encrypt-sensitive-fields-in-your-payment-requests" target="_blank" rel="noopener">Field-level encryption docs ↗</a></p>
+</div>
