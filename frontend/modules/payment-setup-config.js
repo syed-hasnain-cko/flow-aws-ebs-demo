@@ -109,6 +109,10 @@ const METHOD_REQUIREMENTS = {
         { id: 'applepay-success', label: 'Success URL', path: 'settings.success_url', value: window.location.origin + '/success.html' },
         { id: 'applepay-failure', label: 'Failure URL', path: 'settings.failure_url', value: window.location.origin + '/failure.html' },
     ],
+    samsungpay: [
+        { id: 'samsungpay-success', label: 'Success URL', path: 'settings.success_url', value: window.location.origin + '/success.html' },
+        { id: 'samsungpay-failure', label: 'Failure URL', path: 'settings.failure_url', value: window.location.origin + '/failure.html' },
+    ],
     mobilepay: [
         { id: 'mobilepay-success', label: 'Success URL', path: 'settings.success_url', value: window.location.origin + '/success.html' },
         { id: 'mobilepay-failure', label: 'Failure URL', path: 'settings.failure_url', value: window.location.origin + '/failure.html' },
@@ -199,7 +203,10 @@ const METHOD_NOTES = {
     sepa: 'ℹ️ SEPA requires EUR currency and a European bank account (IBAN). Mandate details are mandatory.',
     blik: 'ℹ️ BLIK requires PLN currency and a 6-digit Partner Code (the BLIK PSP ID assigned to your merchant account during onboarding) — default "999111" is this account\'s registered sandbox code. BLIK confirms directly via the customer\'s banking app; there is no redirect page.',
     card: 'ℹ️ Card uses Checkout.com Flow for tokenization. Click "Update Payment Setup" to load the card form.',
-    instrument: 'ℹ️ No additional fields required. Patching will enable this instrument for the setup.',
+    instrument: 'ℹ️ Pay with a saved card: enter its src_ ID, or create a test one. Update, then confirm.',
+    googlepay: 'ℹ️ Use the Google Pay test sheet, or send a simulated network token (the update itself takes the payment).',
+    applepay: 'ℹ️ The Apple Pay sheet needs Safari with a sandbox card. Otherwise send a simulated network token (the update itself takes the payment).',
+    samsungpay: 'ℹ️ Simulated network token only: the real Samsung Pay sheet needs a Samsung service ID and a Samsung Wallet. The update itself takes the payment.',
     paypal: 'ℹ️ Billing Type only appears when the top Payment Type selector is set to "Recurring" — it establishes the PayPal billing agreement type for merchant-initiated recurring charges.',
     alipay_cn: 'ℹ️ Alipay CN requires CNY — currency will be set to CNY automatically when you patch. OS Type only appears when Terminal Type is "app".',
     benefit: 'ℹ️ Benefit Pay requires BHD (Bahraini Dinar) — currency will be set to BHD automatically when you patch. Its gateway rejects the confirm step if the reference contains anything but letters/numbers — the "#Order_" reference is auto-sanitized to alphanumeric-only for this method.',
@@ -280,5 +287,6 @@ const METHOD_DISPLAY = {
     wechatpay:  { bg: '#09B83E', color: '#fff',    abbr: 'WC',   logo: 'https://cdn.simpleicons.org/wechat/ffffff',     confirmFlow: 'redirect' },
     octopus:    { bg: '#E4002B', color: '#fff',    abbr: 'OCT',  logo: null,                                            confirmFlow: 'redirect' },
     swish:      { bg: '#EF7E00', color: '#fff',    abbr: 'SW',   logo: 'https://cdn.simpleicons.org/swish/ffffff',      confirmFlow: 'redirect' },
+    samsungpay: { bg: '#1428A0', color: '#fff',    abbr: 'SP',   logo: 'https://cdn.simpleicons.org/samsungpay/ffffff', confirmFlow: 'redirect' },
     mobilepay:  { bg: '#5A78FF', color: '#fff',    abbr: 'MP',   logo: null,                                            confirmFlow: 'redirect' },
 };

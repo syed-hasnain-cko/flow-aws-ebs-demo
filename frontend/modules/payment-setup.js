@@ -327,6 +327,7 @@ function handleToggleChange() {
             });
         }
 
+        window.SetupWallets.render(section, method);
         inputsArea.appendChild(section);
     });
 
@@ -346,6 +347,15 @@ async function handleFinalState(response, selectedMethod) {
     // Clear any leftover stc pay OTP input/button from a previous render
     document.getElementById('stcpay-otp-input')?.remove();
     document.getElementById('make-stcpay-otp-btn')?.remove();
+
+    // auto_confirm (wallet network token): the update already took the payment
+    const paid = response.latest_payment;
+    if (paid?.id) {
+        const failed = FAILED_STATUSES.includes(paid.status);
+        setStatus(statusArea, failed ? 'error' : 'ready', `Payment ${paid.status} on update (auto_confirm) — no confirm step needed.`);
+        setTimeout(() => { window.location.href = paid._links?.redirect?.href || `${failed ? 'failure' : 'success'}.html?paymentId=${paid.id}`; }, 1500);
+        return;
+    }
 
     // Only evaluate the method the user selected — ignore others in the response
     const methodName = selectedMethod;
@@ -1299,6 +1309,18 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.disabled = true;
         btn.style.opacity = "0.5";
         btn.style.cursor = "not-allowed";
+
+        // Wallet sheets / instrument ID. Nothing may be awaited before this: the sheet needs the click.
+        try {
+            await window.SetupWallets.prepare(activeMethod, patchBody);
+        } catch (e) {
+            showKlarnaToast(e.message || 'The wallet sheet was closed.', 'error');
+            allToggles.forEach(t => { t.disabled = false; t.parentElement.style.opacity = "1"; });
+            btn.disabled = false;
+            btn.style.opacity = "1";
+            btn.style.cursor = "pointer";
+            return;
+        }
         btn.innerText = 'Patching...';
 
         // stc pay's OTP follow-up PUT must resend the full body (the API replaces the

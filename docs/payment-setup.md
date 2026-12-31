@@ -91,3 +91,20 @@ Frontend pushed to main (`ea62977`) — Amplify build should be live. End-to-end
 ### Resume Here Next Session
 
 Changes pushed to main — Amplify build live. No pending manual steps.
+
+---
+
+## Wallets, Samsung Pay and Instrument (2026-12-31)
+
+The account lists 29 Payment Setup methods. `samsungpay` had no UI, and `googlepay`, `applepay` and `instrument` could not be completed. Now in `frontend/modules/payment-setup-wallets.js`.
+
+| Method | How it is paid |
+|---|---|
+| `googlepay` | TEST sheet → `POST /tokens` → `payment_methods.googlepay.token.id` → confirm, **or** simulated network token |
+| `applepay` | Safari sheet (`/validate-apple-session`) → `/tokens` → `token.id` → confirm, **or** simulated network token |
+| `samsungpay` | simulated network token only (the real sheet needs a Samsung service ID and a Samsung Wallet) |
+| `instrument` | `payment_methods.instrument.id` (`src_…`; the button creates one via `/tokens` + `/instruments`) → confirm |
+
+- **Simulated network token** = `payment_methods.<wallet>.network_token` + `payment_methods.auto_confirm: "<wallet>"`. The PUT itself takes the payment (`latest_payment` in the response); there is no confirm call. Without `auto_confirm` the method is `invalid` (`<wallet>_network_token_auto_confirm_required`).
+- Verified on the sandbox: all four reached `Authorized 10000` (wallets via network token).
+- Seen while probing, not changed: confirm returned an error for `alma` (422 `payment_flow_invalid`), `octopus` and `bizum` (502).
